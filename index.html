@@ -44,12 +44,20 @@ article h3{margin:0 0 8px;color:#0f3d2e}
 .btn{display:inline-block;background:#d4af37;color:#0f3d2e;padding:12px 18px;border-radius:999px;font-weight:900;text-decoration:none;border:0;cursor:pointer}
 footer{background:#0f3d2e;color:#fff;text-align:center;padding:22px;line-height:1.9}
 .hidden{display:none}
+.calc-display{width:100%;padding:18px;border:2px solid #0f3d2e;border-radius:14px;font-size:30px;font-weight:900;text-align:left;direction:ltr;background:#fbfaf7;margin-bottom:14px;min-height:66px;word-break:break-all}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calc-grid button{padding:18px 8px;font-size:22px;font-weight:800;border:1px solid #e5e0d3;border-radius:14px;background:#fff;cursor:pointer;color:#0f3d2e}
+.calc-grid button.op{background:#0f3d2e;color:#fff}
+.calc-grid button.eq{background:#d4af37;color:#0f3d2e;font-size:26px}
+.calc-grid button.clear{background:#ffe8e8;color:#c00;border-color:#ffb3b3}
+.calc-grid button.zero{grid-column:span 2}
+
 </style>
 </head>
 <body>
 <header>
 <h1>احسبها صح 💰</h1>
-<p>حاسبة القرض والمرتب والاستثمار والسعرات والنسبة المئوية - مجانا</p>
+<p>حاسبة القرض والمرتب والاستثمار والسعرات والنسبة وآلة حاسبة عادية - مجانا</p>
 <p style="font-size:13px">موقع واحد فيه كل الحاسبات اللي بتحتاجها كل يوم</p>
 </header>
 
@@ -59,6 +67,7 @@ footer{background:#0f3d2e;color:#fff;text-align:center;padding:22px;line-height:
 <button onclick="showSec('invest',this)">حاسبة الاستثمار</button>
 <button onclick="showSec('health',this)">السعرات و BMI</button>
 <button onclick="showSec('percent',this)">النسبة المئوية</button>
+<button onclick="showSec('calc',this)">آلة حاسبة 🧮</button>
 <button onclick="showSec('articles',this)">المقالات 📚</button>
 </nav>
 
@@ -150,6 +159,38 @@ footer{background:#0f3d2e;color:#fff;text-align:center;padding:22px;line-height:
 </section>
 
 <!-- ARTICLES -->
+<!-- CALC - آلة حاسبة عادية -->
+<section id="calc" class="hidden">
+<div class="card">
+<h2>آلة حاسبة عادية 🧮</h2>
+<p class="sub">جمع وطرح وضرب وقسمة زي آلة الموبايل بالظبط</p>
+<div class="calc-display" id="calcDisplay">0</div>
+<div class="calc-grid">
+<button class="clear" onclick="calcClear()">C</button>
+<button onclick="calcBack()">⌫</button>
+<button onclick="calcPress('%')">%</button>
+<button class="op" onclick="calcPress('/')">÷</button>
+<button onclick="calcPress('7')">7</button>
+<button onclick="calcPress('8')">8</button>
+<button onclick="calcPress('9')">9</button>
+<button class="op" onclick="calcPress('*')">×</button>
+<button onclick="calcPress('4')">4</button>
+<button onclick="calcPress('5')">5</button>
+<button onclick="calcPress('6')">6</button>
+<button class="op" onclick="calcPress('-')">-</button>
+<button onclick="calcPress('1')">1</button>
+<button onclick="calcPress('2')">2</button>
+<button onclick="calcPress('3')">3</button>
+<button class="op" onclick="calcPress('+')">+</button>
+<button onclick="calcPress('00')">00</button>
+<button class="zero" onclick="calcPress('0')">0</button>
+<button onclick="calcPress('.')">.</button>
+<button class="eq" onclick="calcEqual()">=</button>
+</div>
+<div class="note"><b>إزاي تستعملها؟</b><br>اكتب الرقم ودوس على العملية اللي عايزها، وفي الآخر دوس <b>=</b>. لو غلطت دوس <b>⌫</b> تمسح آخر رقم، ولو عايز تبدأ من الأول دوس <b>C</b>.</div>
+</div>
+</section>
+
 <section id="articles" class="hidden">
 <div class="card"><h2>المقالات - اللي بتجيب زيارات من جوجل</h2><p class="sub">كل مقال مربوط بالحاسبة بتاعته. اقرأ وبعدين جرب الحاسبة.</p></div>
 
@@ -273,6 +314,26 @@ if(mode==='1') out='<div class="big">'+fmt(a*b/100)+'</div><div>'+a+'% من '+fm
 if(mode==='2') out='<div class="big">'+(b? (a/b*100).toFixed(1):0)+'%</div><div>'+fmt(a)+' من '+fmt(b)+' = '+ (b? (a/b*100).toFixed(1):0) +'%</div>';
 if(mode==='3') out='<div class="big">'+fmt(b - b*a/100)+' جنيه</div><div>بعد خصم '+a+'% من '+fmt(b)+' هتدفع '+fmt(b - b*a/100)+' وهتوفر '+fmt(b*a/100)+'</div>';
 document.getElementById('percentRes').innerHTML=out;
+}
+let calcVal = '0';
+function calcUpdate(){ document.getElementById('calcDisplay').textContent = calcVal; }
+function calcPress(v){
+  if(calcVal === '0' && v !== '.' && v !== '%' && !['+','-','*','/'].includes(v)) calcVal = v;
+  else calcVal += v;
+  if(calcVal.length > 18) calcVal = calcVal.slice(0,18);
+  calcUpdate();
+}
+function calcClear(){ calcVal = '0'; calcUpdate(); }
+function calcBack(){ calcVal = calcVal.length > 1 ? calcVal.slice(0,-1) : '0'; calcUpdate(); }
+function calcEqual(){
+  try{
+    let expr = calcVal.replace(/%/g, '/100').replace(/×/g, '*');
+    let res = Function('return ' + expr)();
+    if(!isFinite(res)) throw new Error('err');
+    calcVal = (Math.round(res * 100000000) / 100000000).toString();
+  }catch(e){ calcVal = 'خطأ'; }
+  calcUpdate();
+  if(calcVal === 'خطأ'){ setTimeout(()=>{ calcVal='0'; calcUpdate(); }, 1200); }
 }
 calcLoan(); calcSalary(); calcInvest(); calcHealth(); calcPercent();
 </script>
